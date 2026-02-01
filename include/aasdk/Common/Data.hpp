@@ -31,7 +31,7 @@ namespace common
 
 typedef std::vector<uint8_t> Data;
 
-static constexpr size_t cStaticDataSize = 30 * 1024 * 1024;
+static constexpr size_t cStaticDataSize = 1 * 1024 * 1024;  // 1 MB (reduced from 30 MB for better stability)
 
 struct DataBuffer
 {
