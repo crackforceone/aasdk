@@ -16,7 +16,6 @@
 *  along with aasdk. If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include <thread>
 #include <aasdk/USB/IUSBWrapper.hpp>
 #include <aasdk/USB/USBHub.hpp>
 #include <aasdk/USB/AccessoryModeQueryChain.hpp>
@@ -30,6 +29,7 @@ namespace usb
 
 USBHub::USBHub(IUSBWrapper& usbWrapper, boost::asio::io_service& ioService, IAccessoryModeQueryChainFactory& queryChainFactory)
     : usbWrapper_(usbWrapper)
+    , ioService_(ioService)
     , strand_(ioService)
     , queryChainFactory_(queryChainFactory)
 {
@@ -79,7 +79,10 @@ int USBHub::hotplugEventsHandler(libusb_context* usbContext, libusb_device* devi
     if(event == LIBUSB_HOTPLUG_EVENT_DEVICE_ARRIVED)
     {
         auto self = reinterpret_cast<USBHub*>(userData)->shared_from_this();
-        self->strand_.dispatch(std::bind(&USBHub::handleDevice, self, device));
+        // libusb only guarantees the device during this callback: keep a reference until
+        // handleDevice/queryDevice are done with it.
+        libusb_ref_device(device);
+        self->strand_.dispatch(std::bind(&USBHub::handleDevice, self, DeviceRef(device, &libusb_unref_device)));
     }
     
     return 0;
@@ -91,7 +94,7 @@ bool USBHub::isAOAPDevice(const libusb_device_descriptor& deviceDescriptor) cons
             (deviceDescriptor.idProduct == cAOAPId || deviceDescriptor.idProduct == cAOAPWithAdbId);
 }
 
-void USBHub::handleDevice(libusb_device* device)
+void USBHub::handleDevice(DeviceRef device)
 {
     if(hotplugPromise_ == nullptr)
     {
@@ -99,43 +102,64 @@ void USBHub::handleDevice(libusb_device* device)
     }
 
     libusb_device_descriptor deviceDescriptor;
-    if(usbWrapper_.getDeviceDescriptor(device, deviceDescriptor) != 0)
+    if(usbWrapper_.getDeviceDescriptor(device.get(), deviceDescriptor) != 0)
     {
         return;
     }
 
-    DeviceHandle handle;
-    auto openResult = usbWrapper_.open(device, handle);
-
-    if(openResult != 0)
+    // A hub is never a phone (after a resume or a USB power cycle all hubs come back too).
+    if(deviceDescriptor.bDeviceClass == LIBUSB_CLASS_HUB)
     {
         return;
     }
 
     if(this->isAOAPDevice(deviceDescriptor))
     {
+        DeviceHandle handle;
+        if(usbWrapper_.open(device.get(), handle) != 0)
+        {
+            return;
+        }
+
         hotplugPromise_->resolve(std::move(handle));
         hotplugPromise_.reset();
+        return;
     }
-    else
+
+    // Give the device a second before querying it (originally a blocking sleep, "Workaround for
+    // VMware"). The sleep ran on the strand: with ~12 USB devices coming back after a resume it
+    // held a worker thread for ~12 s and queued cancel() behind it, which delayed a wireless
+    // Android Auto session by up to 11 s. A timer waits without blocking; a cancel() in the
+    // meantime makes the device be skipped.
+    auto timer = std::make_shared<boost::asio::deadline_timer>(ioService_, boost::posix_time::milliseconds(1000));
+    timer->async_wait(strand_.wrap([this, self = this->shared_from_this(), timer, device](const boost::system::error_code& ec) {
+        if(!ec && hotplugPromise_ != nullptr)
+        {
+            this->queryDevice(device);
+        }
+    }));
+}
+
+void USBHub::queryDevice(DeviceRef device)
+{
+    DeviceHandle handle;
+    if(usbWrapper_.open(device.get(), handle) != 0)
     {
-        ////////// Workaround for VMware
-        std::this_thread::sleep_for(std::chrono::milliseconds(1000));
-        //////////
-
-        queryChainQueue_.emplace_back(queryChainFactory_.create());
-
-        auto queueElementIter = std::prev(queryChainQueue_.end());
-        auto queryChainPromise = IAccessoryModeQueryChain::Promise::defer(strand_);
-        queryChainPromise->then([this, self = this->shared_from_this(), queueElementIter](DeviceHandle handle) mutable {
-                queryChainQueue_.erase(queueElementIter);
-            },
-            [this, self = this->shared_from_this(), queueElementIter](const error::Error& e) mutable {
-                queryChainQueue_.erase(queueElementIter);
-            });
-
-        queryChainQueue_.back()->start(std::move(handle), std::move(queryChainPromise));
+        return;
     }
+
+    queryChainQueue_.emplace_back(queryChainFactory_.create());
+
+    auto queueElementIter = std::prev(queryChainQueue_.end());
+    auto queryChainPromise = IAccessoryModeQueryChain::Promise::defer(strand_);
+    queryChainPromise->then([this, self = this->shared_from_this(), queueElementIter](DeviceHandle handle) mutable {
+            queryChainQueue_.erase(queueElementIter);
+        },
+        [this, self = this->shared_from_this(), queueElementIter](const error::Error& e) mutable {
+            queryChainQueue_.erase(queueElementIter);
+        });
+
+    queryChainQueue_.back()->start(std::move(handle), std::move(queryChainPromise));
 }
 
 }

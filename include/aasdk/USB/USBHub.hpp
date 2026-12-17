@@ -42,11 +42,14 @@ public:
 private:
     typedef std::list<IAccessoryModeQueryChain::Pointer> QueryChainQueue;
     using std::enable_shared_from_this<USBHub>::shared_from_this;
-    void handleDevice(libusb_device* device);
+    typedef std::shared_ptr<libusb_device> DeviceRef;
+    void handleDevice(DeviceRef device);
+    void queryDevice(DeviceRef device);
     bool isAOAPDevice(const libusb_device_descriptor& deviceDescriptor) const;
     static int hotplugEventsHandler(libusb_context* usbContext, libusb_device* device, libusb_hotplug_event event, void* uerData);
 
     IUSBWrapper& usbWrapper_;
+    boost::asio::io_service& ioService_;
     boost::asio::io_service::strand strand_;
     IAccessoryModeQueryChainFactory& queryChainFactory_;
     Promise::Pointer hotplugPromise_;
