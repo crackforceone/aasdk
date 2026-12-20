@@ -1,0 +1,13 @@
+// Message layout from open-android-auto (https://github.com/mrmees/open-android-auto, GPL-3.0-or-later).
+// Enum-like fields are int32 and nothing is required, so values from newer phones never fail parsing.
+syntax="proto2";
+
+package aasdk.proto.messages;
+
+// Control channel 0x0017, phone -> HU: the phone's battery (protocol >= 1.4).
+message BatteryStatusNotification
+{
+    optional uint32 battery_level = 1;     // percent
+    optional uint32 time_remaining_s = 2;  // predicted discharge time
+    optional bool critical_battery = 3;
+}

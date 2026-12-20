@@ -42,5 +42,6 @@ message ControlMessage
         VOICE_SESSION_REQUEST = 0x0011;
         AUDIO_FOCUS_REQUEST = 0x0012;
         AUDIO_FOCUS_RESPONSE = 0x0013;
+        BATTERY_STATUS_NOTIFICATION = 0x0017;  // phone -> HU, protocol >= 1.4
     }
 }

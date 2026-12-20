@@ -29,6 +29,7 @@
 #include <aasdk_proto/PingRequestMessage.pb.h>
 #include <aasdk_proto/PingResponseMessage.pb.h>
 #include <aasdk_proto/VoiceSessionRequestMessage.pb.h>
+#include <aasdk_proto/BatteryStatusNotificationMessage.pb.h>
 
 
 
@@ -58,6 +59,8 @@ public:
     virtual void onPingResponse(const proto::messages::PingResponse& response) = 0;
     virtual void onChannelError(const error::Error& e) = 0;
     virtual void onVoiceSessionRequest(const proto::messages::VoiceSessionRequest& request) = 0;
+    // Phone battery (protocol >= 1.4). The channel re-arms receive itself: do not call receive() here.
+    virtual void onBatteryStatusNotification(const proto::messages::BatteryStatusNotification&) {}
 };
 
 }

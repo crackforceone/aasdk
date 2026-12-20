@@ -43,9 +43,12 @@ void ControlServiceChannel::sendVersionRequest(SendPromise::Pointer promise)
     auto message(std::make_shared<messenger::Message>(channelId_, messenger::EncryptionType::PLAIN, messenger::MessageType::SPECIFIC));
     message->insertPayload(messenger::MessageId(proto::ids::ControlMessage::VERSION_REQUEST).getData());
 
+    uint16_t major, minor;
+    aasdkRequestedVersion(major, minor);
+    AASDK_LOG(info) << "[ControlServiceChannel] version request " << major << "." << minor;
     common::Data versionBuffer(4, 0);
-    reinterpret_cast<uint16_t&>(versionBuffer[0]) = boost::endian::native_to_big(AASDK_MAJOR);
-    reinterpret_cast<uint16_t&>(versionBuffer[2]) = boost::endian::native_to_big(AASDK_MINOR);
+    reinterpret_cast<uint16_t&>(versionBuffer[0]) = boost::endian::native_to_big(major);
+    reinterpret_cast<uint16_t&>(versionBuffer[2]) = boost::endian::native_to_big(minor);
     message->insertPayload(versionBuffer);
 
     this->send(std::move(message), std::move(promise));
@@ -178,6 +181,21 @@ void ControlServiceChannel::messageHandler(messenger::Message::Pointer message, 
     case proto::ids::ControlMessage::VOICE_SESSION_REQUEST:
         this->handleVoiceSessionRequest(payload, std::move(eventHandler));
         break;
+    case proto::ids::ControlMessage::BATTERY_STATUS_NOTIFICATION:
+    {
+        // Informational: handled here, the channel keeps receiving by itself.
+        proto::messages::BatteryStatusNotification notification;
+        if(notification.ParseFromArray(payload.cdata, payload.size))
+        {
+            eventHandler->onBatteryStatusNotification(notification);
+        }
+        else
+        {
+            AASDK_LOG(error) << "[ControlServiceChannel] could not parse battery status (" << payload.size << " bytes)";
+        }
+        this->receive(std::move(eventHandler));
+        break;
+    }
     default:
         AASDK_LOG(error) << "[ControlServiceChannel] message not handled: " << messageId.getId();
         this->receive(std::move(eventHandler));
