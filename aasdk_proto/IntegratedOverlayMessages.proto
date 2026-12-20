@@ -1,0 +1,43 @@
+// Message layout from open-android-auto (https://github.com/mrmees/open-android-auto, GPL-3.0-or-later).
+// Enum-like fields are int32 and nothing is required, so values from newer phones never fail parsing.
+syntax="proto2";
+
+package aasdk.proto.messages;
+
+// Video channel 0x800D, phone -> HU: areas where the HU may draw its own content over the projection.
+// Content-type values, coordinate space and radius units are not known yet.
+message IntegratedOverlayParametersNotification
+{
+    repeated IntegratedOverlayParameters parameters = 1;
+}
+
+message IntegratedOverlayParameters
+{
+    optional int32 content_type = 1;
+    optional IntegratedOverlayBounds bounds = 2;
+    optional IntegratedOverlayCornerRadius corner_radius = 3;
+}
+
+message IntegratedOverlayBounds
+{
+    optional int32 left = 1;
+    optional int32 top = 2;
+    optional int32 right = 3;
+    optional int32 bottom = 4;
+}
+
+message IntegratedOverlayCornerRadius
+{
+    optional float value = 1;
+}
+
+// Video channel 0x800E, HU -> phone.
+message IntegratedOverlayStartNotification
+{
+    optional int32 display_session_id = 1;
+}
+
+// Video channel 0x800F, HU -> phone.
+message IntegratedOverlayStopNotification
+{
+}

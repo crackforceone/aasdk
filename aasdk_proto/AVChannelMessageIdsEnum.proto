@@ -35,5 +35,17 @@ message AVChannelMessage
         AV_INPUT_OPEN_RESPONSE = 0x8006;
         VIDEO_FOCUS_REQUEST = 0x8007;
         VIDEO_FOCUS_INDICATION = 0x8008;
+        UPDATE_UI_CONFIG_REQUEST = 0x8009;   // HU -> phone, experimental
+        UPDATE_UI_CONFIG_FROM_PHONE = 0x800A;   // phone -> HU, experimental
+        AUDIO_UNDERFLOW = 0x800B;               // HU -> phone
+        ACTION_TAKEN = 0x800C;                  // phone -> HU
+        OVERLAY_PARAMETERS = 0x800D;            // phone -> HU
+        OVERLAY_START = 0x800E;                 // HU -> phone
+        OVERLAY_STOP = 0x800F;                  // HU -> phone
+        UI_CONFIG_REQUEST = 0x8011;             // phone -> HU, theme tokens
+        UPDATE_HU_UI_CONFIG_RESPONSE = 0x8012;  // HU -> phone
+        MEDIA_STATS = 0x8013;
+        MEDIA_OPTIONS = 0x8014;
+        CRITICAL_UI_NOTIFICATION = 0x8015;      // phone -> HU
     }
 }

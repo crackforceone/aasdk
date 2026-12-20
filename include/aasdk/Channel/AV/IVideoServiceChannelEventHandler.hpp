@@ -18,6 +18,8 @@
 
 #pragma once
 
+#include <aasdk_proto/UpdateUiConfigRequestMessage.pb.h>
+#include <aasdk_proto/IntegratedOverlayMessages.pb.h>
 #include <aasdk_proto/AVChannelSetupRequestMessage.pb.h>
 #include <aasdk_proto/AVChannelStartIndicationMessage.pb.h>
 #include <aasdk_proto/ChannelOpenRequestMessage.pb.h>
@@ -50,6 +52,10 @@ public:
     virtual void onAVMediaWithTimestampIndication(messenger::Timestamp::ValueType, const common::DataConstBuffer& buffer) = 0;
     virtual void onAVMediaIndication(const common::DataConstBuffer& buffer) = 0;
     virtual void onVideoFocusRequest(const proto::messages::VideoFocusRequest& request) = 0;
+    // Phone's answer to UpdateUiConfigRequest (0x800A): the UI config it now uses. Experimental.
+    virtual void onUpdateUiConfig(const proto::messages::UpdateUiConfigRequest&) {}
+    // 0x800D: overlay areas offered by the phone. The channel re-arms receive itself.
+    virtual void onIntegratedOverlayParameters(const proto::messages::IntegratedOverlayParametersNotification&) {}
     virtual void onChannelError(const error::Error& e) = 0;
 };
 

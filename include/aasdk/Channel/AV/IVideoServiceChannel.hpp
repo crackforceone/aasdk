@@ -21,6 +21,7 @@
 #include <memory>
 #include <aasdk_proto/AVChannelSetupResponseMessage.pb.h>
 #include <aasdk_proto/VideoFocusIndicationMessage.pb.h>
+#include <aasdk_proto/UpdateUiConfigRequestMessage.pb.h>
 #include <aasdk_proto/AVMediaAckIndicationMessage.pb.h>
 #include <aasdk_proto/ChannelOpenResponseMessage.pb.h>
 #include <aasdk/Messenger/ChannelId.hpp>
@@ -47,6 +48,8 @@ public:
     virtual void sendChannelOpenResponse(const proto::messages::ChannelOpenResponse& response, SendPromise::Pointer promise) = 0;
     virtual void sendAVChannelSetupResponse(const proto::messages::AVChannelSetupResponse& response, SendPromise::Pointer promise) = 0;
     virtual void sendVideoFocusIndication(const proto::messages::VideoFocusIndication& indication, SendPromise::Pointer promise) = 0;
+    // Experimental: change the UI config (insets/margins/theme) of the running session (0x8009).
+    virtual void sendUpdateUiConfigRequest(const proto::messages::UpdateUiConfigRequest& request, SendPromise::Pointer promise) = 0;
     virtual void sendAVMediaAckIndication(const proto::messages::AVMediaAckIndication& indication, SendPromise::Pointer promise) = 0;
     virtual messenger::ChannelId getId() const = 0;
 };

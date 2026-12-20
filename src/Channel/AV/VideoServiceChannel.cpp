@@ -78,6 +78,16 @@ void VideoServiceChannel::sendVideoFocusIndication(const proto::messages::VideoF
     this->send(std::move(message), std::move(promise));
 }
 
+void VideoServiceChannel::sendUpdateUiConfigRequest(const proto::messages::UpdateUiConfigRequest& request, SendPromise::Pointer promise)
+{
+    AASDK_LOG(info) << "[VideoServiceChannel] UpdateUiConfigRequest (0x8009): " << request.ShortDebugString();
+    auto message(std::make_shared<messenger::Message>(channelId_, messenger::EncryptionType::ENCRYPTED, messenger::MessageType::SPECIFIC));
+    message->insertPayload(messenger::MessageId(proto::ids::AVChannelMessage::UPDATE_UI_CONFIG_REQUEST).getData());
+    message->insertPayload(request);
+
+    this->send(std::move(message), std::move(promise));
+}
+
 void VideoServiceChannel::sendAVMediaAckIndication(const proto::messages::AVMediaAckIndication& indication, SendPromise::Pointer promise)
 {
     auto message(std::make_shared<messenger::Message>(channelId_, messenger::EncryptionType::ENCRYPTED, messenger::MessageType::SPECIFIC));
@@ -115,8 +125,53 @@ void VideoServiceChannel::messageHandler(messenger::Message::Pointer message, IV
     case proto::ids::AVChannelMessage::VIDEO_FOCUS_REQUEST:
         this->handleVideoFocusRequest(payload, std::move(eventHandler));
         break;
+    case proto::ids::AVChannelMessage::UPDATE_UI_CONFIG_FROM_PHONE:
+    {
+        // Experimental: only logged, to see whether and how the phone answers 0x8009.
+        proto::messages::UpdateUiConfigRequest request;
+        if(request.ParseFromArray(payload.cdata, payload.size))
+        {
+            AASDK_LOG(info) << "[VideoServiceChannel] UpdateUiConfig from phone (0x800A): " << request.ShortDebugString();
+            eventHandler->onUpdateUiConfig(request);
+        }
+        else
+        {
+            AASDK_LOG(info) << "[VideoServiceChannel] UpdateUiConfig from phone (0x800A), " << payload.size << " bytes, not parsable";
+        }
+        this->receive(std::move(eventHandler));
+        break;
+    }
+    case proto::ids::AVChannelMessage::OVERLAY_PARAMETERS:
+    {
+        // Integrated overlay: areas where the HU may draw its own content. Logged, for the experiment.
+        proto::messages::IntegratedOverlayParametersNotification notification;
+        if(notification.ParseFromArray(payload.cdata, payload.size))
+        {
+            AASDK_LOG(info) << "[VideoServiceChannel] Overlay parameters (0x800D): " << notification.ShortDebugString();
+            eventHandler->onIntegratedOverlayParameters(notification);
+        }
+        else
+        {
+            AASDK_LOG(info) << "[VideoServiceChannel] Overlay parameters (0x800D), not parsable: " << common::dump(payload);
+        }
+        this->receive(std::move(eventHandler));
+        break;
+    }
+    case proto::ids::AVChannelMessage::ACTION_TAKEN:
+    case proto::ids::AVChannelMessage::UI_CONFIG_REQUEST:
+    case proto::ids::AVChannelMessage::MEDIA_STATS:
+    case proto::ids::AVChannelMessage::MEDIA_OPTIONS:
+    case proto::ids::AVChannelMessage::CRITICAL_UI_NOTIFICATION:
+        // Known from open-android-auto, not handled yet: logged with name and raw payload.
+        AASDK_LOG(info) << "[VideoServiceChannel] " << proto::ids::AVChannelMessage::Enum_Name(
+                               static_cast<proto::ids::AVChannelMessage::Enum>(messageId.getId()))
+                        << " (0x" << std::hex << messageId.getId() << std::dec << "), " << payload.size
+                        << " bytes: " << common::dump(payload);
+        this->receive(std::move(eventHandler));
+        break;
     default:
-        AASDK_LOG(error) << "[VideoServiceChannel] message not handled: " << messageId.getId();
+        AASDK_LOG(error) << "[VideoServiceChannel] message not handled: 0x" << std::hex << messageId.getId() << std::dec
+                         << " (" << payload.size << " bytes)";
         this->receive(std::move(eventHandler));
         break;
     }

@@ -1,0 +1,54 @@
+/*
+*  This file is part of aasdk library project.
+*  Experimental: runtime UI config (UpdateUiConfigRequest, video channel 0x8009).
+*  Field numbers follow the reverse-engineered definitions of the open-android-auto project
+*  (oaa/video/AdditionalVideoConfigData.proto, UpdateUiConfigRequestMessage.proto); they are not
+*  official and only partly verified.
+*/
+
+syntax="proto2";
+
+package aasdk.proto.data;
+
+message VideoInsets
+{
+    optional uint32 top = 1;
+    optional uint32 bottom = 2;
+    optional uint32 left = 3;
+    optional uint32 right = 4;
+}
+
+message VideoMarginConfig
+{
+    optional VideoInsets insets = 1;
+}
+
+message VideoResizeAction
+{
+    enum ResizeActionType
+    {
+        ACTION_UNKNOWN = 0;
+        ACTION_RESIZE_TO_SMALLER = 1;
+        ACTION_RESIZE_TO_LARGER = 2;
+    }
+    optional ResizeActionType action = 1;
+}
+
+message AdditionalVideoConfig
+{
+    enum UITheme
+    {
+        UI_THEME_AUTOMATIC = 0;
+        UI_THEME_LIGHT = 1;
+        UI_THEME_DARK = 2;
+    }
+
+    // "Projected display insets"; fields 2 and 3 are further inset rectangles (meaning unknown).
+    optional VideoInsets display_insets = 1;
+    optional VideoInsets field_2_insets = 2;
+    optional VideoInsets field_3_insets = 3;
+    optional UITheme ui_theme = 4;
+    repeated uint32 hidden_ui_elements = 5;
+    repeated VideoResizeAction resize_actions = 6;
+    repeated VideoMarginConfig margin_configs = 7;
+}

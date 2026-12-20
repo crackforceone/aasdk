@@ -1,0 +1,19 @@
+/*
+*  This file is part of aasdk library project.
+*  Experimental: runtime UI config (UpdateUiConfigRequest, video channel 0x8009).
+*  Field numbers follow the reverse-engineered definitions of the open-android-auto project
+*  (oaa/video/AdditionalVideoConfigData.proto, UpdateUiConfigRequestMessage.proto); they are not
+*  official and only partly verified.
+*/
+
+syntax="proto2";
+
+import "AdditionalVideoConfigData.proto";
+
+package aasdk.proto.messages;
+
+// 0x8009 head unit -> phone, 0x800A phone -> head unit (same message).
+message UpdateUiConfigRequest
+{
+    optional data.AdditionalVideoConfig config = 1;
+}

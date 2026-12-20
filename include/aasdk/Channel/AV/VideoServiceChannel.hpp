@@ -38,6 +38,7 @@ public:
     void sendChannelOpenResponse(const proto::messages::ChannelOpenResponse& response, SendPromise::Pointer promise) override;
     void sendAVChannelSetupResponse(const proto::messages::AVChannelSetupResponse& response, SendPromise::Pointer promise) override;
     void sendVideoFocusIndication(const proto::messages::VideoFocusIndication& indication, SendPromise::Pointer promise) override;
+    void sendUpdateUiConfigRequest(const proto::messages::UpdateUiConfigRequest& request, SendPromise::Pointer promise) override;
     void sendAVMediaAckIndication(const proto::messages::AVMediaAckIndication& indication, SendPromise::Pointer promise) override;
     messenger::ChannelId getId() const override;
 
