@@ -22,6 +22,8 @@
 #include <aasdk_proto/NavigationDistanceEventMessage.pb.h>
 #include <aasdk_proto/NavigationTurnEventMessage.pb.h>
 #include <aasdk_proto/NavigationStatusMessage.pb.h>
+#include <aasdk_proto/NavigationNotificationMessage.pb.h>
+#include <aasdk_proto/NavigationNextTurnDistanceEventMessage.pb.h>
 #include <aasdk/Error/Error.hpp>
 
 
@@ -45,6 +47,9 @@ public:
     virtual void onStatusUpdate(const proto::messages::NavigationStatus& navStatus) = 0;
     virtual void onTurnEvent(const proto::messages::NavigationTurnEvent& turnEvent) = 0;
     virtual void onDistanceEvent(const proto::messages::NavigationDistanceEvent& distanceEvent) = 0;
+    // Modern guidance (protocol >= 1.6). The channel re-arms receive itself: do not call receive() here.
+    virtual void onNavigationNotification(const proto::messages::NavigationNotification&) {}
+    virtual void onNextTurnDistanceEvent(const proto::messages::NavigationNextTurnDistanceEvent&) {}
 };
 
 }

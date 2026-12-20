@@ -1,0 +1,35 @@
+// Message layout from open-android-auto (https://github.com/mrmees/open-android-auto, GPL-3.0-or-later).
+// Enum-like fields are int32 and nothing is required, so values from newer phones never fail parsing.
+syntax="proto2";
+
+import "NavigationNotificationMessage.proto";
+
+package aasdk.proto.messages;
+
+// Navigation channel 0x8007, phone -> HU: distance and time to the next step, destinations, current road.
+message NavigationNextTurnDistanceEvent
+{
+    optional NavigationStepDistance step_distance = 1;
+    repeated NavigationDestinationDistance destination_distances = 2;
+    optional NavigationText current_road = 3;
+}
+
+message NavigationStepDistance
+{
+    optional NavigationTurnDistance distance = 1;
+    optional int64 time_to_step_seconds = 2;
+}
+
+message NavigationTurnDistance
+{
+    optional int32 distance_value = 1;
+    optional string display_text = 2;
+    optional int32 distance_unit = 3;  // enums.NavigationDistanceDisplayUnit
+}
+
+message NavigationDestinationDistance
+{
+    optional NavigationTurnDistance distance = 1;
+    optional string estimated_time_of_arrival = 2;
+    optional int64 time_to_arrival_seconds = 3;
+}

@@ -1,0 +1,43 @@
+// Message layout from open-android-auto (https://github.com/mrmees/open-android-auto, GPL-3.0-or-later).
+// Enum-like fields are int32 and nothing is required, so values from newer phones never fail parsing.
+syntax="proto2";
+
+package aasdk.proto.enums;
+
+// Names for the int32 fields of NavigationNotification / NavigationNextTurnDistanceEvent.
+message NavigationManeuverKind
+{
+    enum Enum
+    {
+        UNKNOWN = 0; DEPART = 1; NAME_CHANGE = 2; KEEP_LEFT = 3; KEEP_RIGHT = 4;
+        TURN_SLIGHT_LEFT = 5; TURN_SLIGHT_RIGHT = 6; TURN_NORMAL_LEFT = 7; TURN_NORMAL_RIGHT = 8;
+        TURN_SHARP_LEFT = 9; TURN_SHARP_RIGHT = 10; U_TURN_LEFT = 11; U_TURN_RIGHT = 12;
+        ON_RAMP_SLIGHT_LEFT = 13; ON_RAMP_SLIGHT_RIGHT = 14; ON_RAMP_NORMAL_LEFT = 15; ON_RAMP_NORMAL_RIGHT = 16;
+        ON_RAMP_SHARP_LEFT = 17; ON_RAMP_SHARP_RIGHT = 18; ON_RAMP_U_TURN_LEFT = 19; ON_RAMP_U_TURN_RIGHT = 20;
+        OFF_RAMP_SLIGHT_LEFT = 21; OFF_RAMP_SLIGHT_RIGHT = 22; OFF_RAMP_NORMAL_LEFT = 23; OFF_RAMP_NORMAL_RIGHT = 24;
+        FORK_LEFT = 25; FORK_RIGHT = 26; MERGE_LEFT = 27; MERGE_RIGHT = 28; MERGE_SIDE_UNSPECIFIED = 29;
+        ROUNDABOUT_ENTER_AND_EXIT_CW = 32; ROUNDABOUT_ENTER_AND_EXIT_CW_WITH_ANGLE = 33;
+        ROUNDABOUT_ENTER_AND_EXIT_CCW = 34; ROUNDABOUT_ENTER_AND_EXIT_CCW_WITH_ANGLE = 35;
+        STRAIGHT = 36; FERRY_BOAT = 37; FERRY_TRAIN = 38; DESTINATION = 39; DESTINATION_STRAIGHT = 40;
+        DESTINATION_LEFT = 41; DESTINATION_RIGHT = 42; ROUNDABOUT_ENTER_CW = 43; ROUNDABOUT_EXIT_CW = 44;
+        ROUNDABOUT_ENTER_CCW = 45; ROUNDABOUT_EXIT_CCW = 46; FERRY_BOAT_LEFT = 47; FERRY_BOAT_RIGHT = 48;
+        FERRY_TRAIN_LEFT = 49; FERRY_TRAIN_RIGHT = 50;
+    }
+}
+
+message NavigationLaneShape
+{
+    enum Enum
+    {
+        UNKNOWN = 0; STRAIGHT = 1; SLIGHT_LEFT = 2; SLIGHT_RIGHT = 3; NORMAL_LEFT = 4; NORMAL_RIGHT = 5;
+        SHARP_LEFT = 6; SHARP_RIGHT = 7; U_TURN_LEFT = 8; U_TURN_RIGHT = 9;
+    }
+}
+
+message NavigationDistanceDisplayUnit
+{
+    enum Enum
+    {
+        UNKNOWN = 0; METERS = 1; KILOMETERS = 2; KILOMETERS_P1 = 3; MILES = 4; MILES_P1 = 5; FEET = 6; YARDS = 7;
+    }
+}

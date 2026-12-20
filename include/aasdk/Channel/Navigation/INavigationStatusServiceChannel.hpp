@@ -43,6 +43,9 @@ public:
     virtual void receive(INavigationStatusServiceChannelEventHandler::Pointer eventHandler) = 0;
     virtual void sendChannelOpenResponse(const proto::messages::ChannelOpenResponse& response, SendPromise::Pointer promise) = 0;
     virtual messenger::ChannelId getId() const = 0;
+    // 0x8001/0x8002 (empty): the HU's instrument cluster starts/stops showing guidance.
+    virtual void sendInstrumentClusterStart(SendPromise::Pointer promise) = 0;
+    virtual void sendInstrumentClusterStop(SendPromise::Pointer promise) = 0;
 };
 
 }

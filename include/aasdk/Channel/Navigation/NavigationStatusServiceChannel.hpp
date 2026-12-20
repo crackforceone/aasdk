@@ -37,6 +37,8 @@ public:
     void receive(INavigationStatusServiceChannelEventHandler::Pointer eventHandler) override;
     messenger::ChannelId getId() const override;
     void sendChannelOpenResponse(const proto::messages::ChannelOpenResponse& response, SendPromise::Pointer promise) override;
+    void sendInstrumentClusterStart(SendPromise::Pointer promise) override;
+    void sendInstrumentClusterStop(SendPromise::Pointer promise) override;
 
 private:
     using std::enable_shared_from_this<NavigationStatusServiceChannel>::shared_from_this;
@@ -45,6 +47,7 @@ private:
     void handleStatusUpdate(const common::DataConstBuffer& payload, INavigationStatusServiceChannelEventHandler::Pointer eventHandler);
     void handleTurnEvent(const common::DataConstBuffer& payload, INavigationStatusServiceChannelEventHandler::Pointer eventHandler);
     void handleDistanceEvent(const common::DataConstBuffer& payload, INavigationStatusServiceChannelEventHandler::Pointer eventHandler);
+    void sendEmpty(uint16_t messageId, SendPromise::Pointer promise);
 };
 
 }

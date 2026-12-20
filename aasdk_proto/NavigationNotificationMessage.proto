@@ -1,0 +1,61 @@
+// Message layout from open-android-auto (https://github.com/mrmees/open-android-auto, GPL-3.0-or-later).
+// Enum-like fields are int32 and nothing is required, so values from newer phones never fail parsing.
+syntax="proto2";
+
+package aasdk.proto.messages;
+
+// Navigation channel 0x8006, phone -> HU: turn-by-turn steps with lanes and road names (protocol >= 1.6).
+message NavigationNotification
+{
+    repeated NavigationStep steps = 1;
+    repeated NavigationDestination destinations = 2;
+}
+
+message NavigationStep
+{
+    optional NavigationManeuver maneuver = 1;
+    optional NavigationText instruction = 2;
+    repeated NavigationLane lanes = 3;
+    optional NavigationRoadInfo road_info = 4;
+}
+
+message NavigationManeuver
+{
+    optional int32 type = 1;  // enums.NavigationManeuverKind
+    optional int32 roundabout_exit_number = 2;
+    optional int32 roundabout_turn_angle = 3;
+}
+
+message NavigationText
+{
+    optional string text = 1;
+}
+
+message NavigationLane
+{
+    repeated NavigationLaneDirection directions = 1;
+}
+
+message NavigationLaneDirection
+{
+    optional int32 shape = 1;  // enums.NavigationLaneShape
+    optional bool is_recommended = 2;
+}
+
+message NavigationRoadInfo
+{
+    repeated string road_names = 1;
+}
+
+message NavigationDestination
+{
+    optional string address = 1;
+    optional ChargingStationDetails charging_station = 2;
+}
+
+message ChargingStationDetails
+{
+    optional int32 connector_count = 1;
+    optional int32 available_count = 2;
+    optional int32 max_power_kw = 3;
+}

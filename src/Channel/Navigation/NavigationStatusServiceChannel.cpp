@@ -67,6 +67,25 @@ void NavigationStatusServiceChannel::sendChannelOpenResponse(const proto::messag
 }
 
 
+void NavigationStatusServiceChannel::sendEmpty(uint16_t messageId, SendPromise::Pointer promise)
+{
+    auto message(std::make_shared<messenger::Message>(channelId_, messenger::EncryptionType::ENCRYPTED, messenger::MessageType::SPECIFIC));
+    message->insertPayload(messenger::MessageId(messageId).getData());
+    this->send(std::move(message), std::move(promise));
+}
+
+void NavigationStatusServiceChannel::sendInstrumentClusterStart(SendPromise::Pointer promise)
+{
+    AASDK_LOG(info) << "[NavigationStatusServiceChannel] instrument cluster start";
+    this->sendEmpty(proto::ids::NavigationChannelMessage::INSTRUMENT_CLUSTER_START, std::move(promise));
+}
+
+void NavigationStatusServiceChannel::sendInstrumentClusterStop(SendPromise::Pointer promise)
+{
+    AASDK_LOG(info) << "[NavigationStatusServiceChannel] instrument cluster stop";
+    this->sendEmpty(proto::ids::NavigationChannelMessage::INSTRUMENT_CLUSTER_STOP, std::move(promise));
+}
+
 void NavigationStatusServiceChannel::messageHandler(messenger::Message::Pointer message, INavigationStatusServiceChannelEventHandler::Pointer eventHandler)
 {
         AASDK_LOG(info) << "[NavigationStatusServiceChannel] message handler ";
@@ -88,6 +107,34 @@ void NavigationStatusServiceChannel::messageHandler(messenger::Message::Pointer 
     case proto::ids::NavigationChannelMessage::DISTANCE_EVENT:
         this->handleDistanceEvent(payload, std::move(eventHandler));
         break;
+    case proto::ids::NavigationChannelMessage::NAVIGATION_NOTIFICATION:
+    {
+        proto::messages::NavigationNotification notification;
+        if(notification.ParseFromArray(payload.cdata, payload.size))
+        {
+            eventHandler->onNavigationNotification(notification);
+        }
+        else
+        {
+            AASDK_LOG(error) << "[NavigationStatusServiceChannel] could not parse navigation notification: " << dump(payload);
+        }
+        this->receive(std::move(eventHandler));
+        break;
+    }
+    case proto::ids::NavigationChannelMessage::NEXT_TURN_DISTANCE_EVENT:
+    {
+        proto::messages::NavigationNextTurnDistanceEvent event;
+        if(event.ParseFromArray(payload.cdata, payload.size))
+        {
+            eventHandler->onNextTurnDistanceEvent(event);
+        }
+        else
+        {
+            AASDK_LOG(error) << "[NavigationStatusServiceChannel] could not parse next turn distance: " << dump(payload);
+        }
+        this->receive(std::move(eventHandler));
+        break;
+    }
 
     
     default:
