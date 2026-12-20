@@ -1,0 +1,10 @@
+// Message layout from open-android-auto (https://github.com/mrmees/open-android-auto, GPL-3.0-or-later).
+// Enum-like fields are int32 and nothing is required, so values from newer phones never fail parsing.
+syntax="proto2";
+
+package aasdk.proto.data;
+
+// Service discovery: announces the phone status channel (ChannelDescriptor field 10). No settings.
+message PhoneStatusChannel
+{
+}

@@ -1,0 +1,22 @@
+// Message layout from open-android-auto (https://github.com/mrmees/open-android-auto, GPL-3.0-or-later).
+// Enum-like fields are int32 and nothing is required, so values from newer phones never fail parsing.
+syntax="proto2";
+
+package aasdk.proto.messages;
+
+// Phone status channel 0x8001, phone -> HU: active calls and signal strength.
+message PhoneStatusUpdate
+{
+    repeated PhoneStatusCall calls = 1;
+    optional uint32 signal_strength = 2;
+}
+
+message PhoneStatusCall
+{
+    optional int32 call_state = 1;  // enums.PhoneCallState
+    optional uint32 call_duration_seconds = 2;
+    optional string phone_number = 3;
+    optional string display_name = 4;
+    optional string contact_id = 5;
+    optional bytes contact_photo = 6;
+}

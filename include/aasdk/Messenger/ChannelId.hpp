@@ -39,6 +39,7 @@ enum class ChannelId
     BLUETOOTH,
     NAVIGATION,
     MEDIA_STATUS,
+    PHONE_STATUS,
     NONE = 255
 };
 

@@ -48,6 +48,8 @@ std::string channelIdToString(ChannelId channelId)
         return "BLUETOOTH";
     case ChannelId::NAVIGATION:
         return "NAVIGATION";
+    case ChannelId::PHONE_STATUS:
+        return "PHONE_STATUS";
     case ChannelId::NONE:
         return "NONE";
     default:
